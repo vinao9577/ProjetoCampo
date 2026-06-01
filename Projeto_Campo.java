@@ -1,10 +1,8 @@
-package aula.pkg11;
-
 import java.io.PrintStream;
 import java.util.Random;
 import java.util.Scanner;
 
-public class Projeto_Campo {
+public class campo_M {
 
     public static boolean estaVazio(String texto) {
         for (int i = 0; i < texto.length(); i++) {
@@ -80,6 +78,19 @@ public class Projeto_Campo {
         return valor;
     }
 
+    public static int Menu() {
+        System.out.println("===============================================");
+        System.out.println("|                                             |");
+        System.out.println("|          1 - Iniciar Jogo                   |");
+        System.out.println("|          2 - Como Funciona                  |");
+        System.out.println("|                                             |");
+        System.out.println("===============================================");
+        System.out.println("oque deseja Fazer: ");
+        int op = lerInteiro(1, 2);
+
+        return op;
+    }
+
     public static int[][] getamanhos() {
         int i = 0;
 
@@ -140,12 +151,16 @@ public class Projeto_Campo {
         for (int cont = 0; cont < bombas; cont++) {
             int lin = rand.nextInt(matriz.length);
             int col = rand.nextInt(matriz.length);
+            while(matriz[lin][col] == 1){
+              lin = rand.nextInt(matriz.length);
+              col= rand.nextInt(matriz.length);
+            }          
             matriz[lin][col] = 1;
         }
     }
 
-    public static boolean getJogo(int[][] matriz, int bomba) {
-        boolean perdeu = true;
+    public static boolean mainJogo(int[][] matriz, int bomba) {
+        boolean perdeu = false;
         int cont = 0;
         int col = 0, linha = 0;
         boolean[][] aberto = new boolean[matriz.length][matriz.length];
@@ -161,7 +176,7 @@ public class Projeto_Campo {
 
             while (aberto[linha][col]) {
 
-                System.out.println("Faz de novo arrombado ja marcou essa");
+                System.out.println("posição já selecionada; Escolha novamente");
 
                 System.out.println("Escolha a linha (0 a " + (matriz.length - 1) + ")");
                 linha = lerInteiro(0, matriz.length - 1);
@@ -172,8 +187,8 @@ public class Projeto_Campo {
             }
 
             if (matriz[linha][col] == 1) {
-                System.out.println("Se fudeu");
-                perdeu = false;
+                System.out.println("Perdeu");
+                perdeu = true;
                 break;
             } else {
                 aberto[linha][col] = true;
@@ -196,20 +211,19 @@ public class Projeto_Campo {
                     }
                     System.out.println();
                 }
-                                    System.out.printf("\n\n\n\n");
+                System.out.printf("\n\n\n\n");
 
                 cont++;
             }
 
-            if (cont >= pp) {
-                System.out.println("Divou!");
+            if (cont == pp) {
+                System.out.println("Parabens!! \nVoce ganhou!!!");
                 break;
             }
 
         } while (cont < pp);
 
-        System.out.println("\nJogo:");
-        System.out.print("   ");
+
         for (int j = 0; j < matriz.length; j++) {
             System.out.printf("%2d ", j);
         }
@@ -221,7 +235,7 @@ public class Projeto_Campo {
                 if (matriz[i][j] == 1) {
                     System.out.printf("[💣]");
                 } else {
-                    System.out.printf("[ ]");
+                    System.out.printf("[⬜]");
                 }
             }
             System.out.println();
@@ -235,31 +249,26 @@ public class Projeto_Campo {
         int maxL = matriz.length - 1;
         int maxC = matriz[0].length - 1;
 
-        // canto superior esquerdo
         if (linha == 0 && col == 0) {
             contB += matriz[0][1];
             contB += matriz[1][0];
             contB += matriz[1][1];
 
-            // canto superior direito
         } else if (linha == 0 && col == maxC) {
             contB += matriz[0][maxC - 1];
             contB += matriz[1][maxC];
             contB += matriz[1][maxC - 1];
 
-            // canto inferior esquerdo
         } else if (linha == maxL && col == 0) {
             contB += matriz[maxL][1];
             contB += matriz[maxL - 1][0];
             contB += matriz[maxL - 1][1];
 
-            // canto inferior direito
         } else if (linha == maxL && col == maxC) {
             contB += matriz[maxL][maxC - 1];
             contB += matriz[maxL - 1][maxC];
             contB += matriz[maxL - 1][maxC - 1];
 
-            // borda de cima
         } else if (linha == 0) {
             contB += matriz[0][col - 1];
             contB += matriz[0][col + 1];
@@ -267,7 +276,6 @@ public class Projeto_Campo {
             contB += matriz[1][col];
             contB += matriz[1][col + 1];
 
-            // borda de baixo
         } else if (linha == maxL) {
             contB += matriz[maxL][col - 1];
             contB += matriz[maxL][col + 1];
@@ -275,7 +283,6 @@ public class Projeto_Campo {
             contB += matriz[maxL - 1][col];
             contB += matriz[maxL - 1][col + 1];
 
-            // borda esquerda
         } else if (col == 0) {
             contB += matriz[linha - 1][0];
             contB += matriz[linha + 1][0];
@@ -283,7 +290,6 @@ public class Projeto_Campo {
             contB += matriz[linha][1];
             contB += matriz[linha + 1][1];
 
-            // borda direita
         } else if (col == maxC) {
             contB += matriz[linha - 1][maxC];
             contB += matriz[linha + 1][maxC];
@@ -291,7 +297,6 @@ public class Projeto_Campo {
             contB += matriz[linha][maxC - 1];
             contB += matriz[linha + 1][maxC - 1];
 
-            // centro (caso geral)
         } else {
             contB += matriz[linha - 1][col + 1];
             contB += matriz[linha - 1][col];
@@ -316,10 +321,28 @@ public class Projeto_Campo {
     }
 
     public static void main(String[] args) throws Exception {
+        Scanner leia = new Scanner(System.in);
         System.setOut(new PrintStream(System.out, true, "UTF-8"));
+        int op = 0;
+        do {
+            op = Menu();
+            if (op == 2) {
+                System.out.println("Como o jogo funciona: \n");
+                System.out.println("1 - Grade de quadradinhos com bombas escondidas em alguns deles\n"
+                        + "2 - Clique num quadrado para revelar — número ou bomba\n"
+                        + "3 - O número mostra quantas bombas há nos quadrados vizinhos\n"
+                        + "4 - Use a lógica dos números para deduzir onde as bombas estão\n"
+                        + "5 - Vence quem revelar todos os quadrados sem bomba sem explodir nenhuma");
+
+                System.out.println("\nprecione enter para voltar ao menu...");
+                leia.nextLine();
+            }
+
+        } while (op == 2);
+
         int[][] matriz = getamanhos();
         int bombas = Getbomba(matriz);
         inicioJogo(matriz, bombas);
-        boolean perdeu = getJogo(matriz, bombas);
+        boolean perdeu = mainJogo(matriz, bombas);
     }
 }
